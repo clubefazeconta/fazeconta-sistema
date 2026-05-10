@@ -11,20 +11,36 @@ app.set('trust proxy', 1);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+  if (req.method === 'OPTIONS') return res.sendStatus(200);
+  next();
+});
+
 app.use(session({
   store: new pgSession({ pool, tableName: 'session' }),
   secret: process.env.SESSION_SECRET || 'fazeconta-secret-2025',
   resave: false,
   saveUninitialized: false,
-  cookie: {
-    maxAge: 30 * 24 * 60 * 60 * 1000,
-    secure: false,
-    sameSite: 'lax'
-  }
+  cookie: { maxAge: 30 * 24 * 60 * 60 * 1000, secure: false, sameSite: 'lax' }
 }));
 
 app.use('/', require('./routes/auth'));
-app.use('/api', requireAuth, require('./routes/api'));
+
+const apiRouter = require('./routes/api');
+
+// Rotas públicas (sem login — usadas pelo carrinho e formulário)
+app.get('/api/cores', (req, res) => apiRouter(req, res, () => {}));
+app.post('/api/cupons/validar', (req, res) => apiRouter(req, res, () => {}));
+app.post('/api/cupons/usar', (req, res) => apiRouter(req, res, () => {}));
+app.post('/api/webhook/mp', (req, res) => apiRouter(req, res, () => {}));
+app.post('/api/assinantes', (req, res) => apiRouter(req, res, () => {}));
+
+// Rotas protegidas
+app.use('/api', requireAuth, apiRouter);
+
 app.use('/static', express.static(path.join(__dirname, 'public')));
 app.get('/', requireAuth, (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
