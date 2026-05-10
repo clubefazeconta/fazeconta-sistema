@@ -9,7 +9,6 @@ async function initDB() {
   const client = await pool.connect();
   try {
     await client.query(`
-      -- Usuários do sistema
       CREATE TABLE IF NOT EXISTS usuarios (
         id SERIAL PRIMARY KEY,
         nome TEXT NOT NULL,
@@ -18,7 +17,6 @@ async function initDB() {
         criado_em TIMESTAMPTZ DEFAULT NOW()
       );
 
-      -- Sessões (para manter login)
       CREATE TABLE IF NOT EXISTS session (
         sid TEXT PRIMARY KEY,
         sess JSON NOT NULL,
@@ -26,7 +24,6 @@ async function initDB() {
       );
       CREATE INDEX IF NOT EXISTS session_expire_idx ON session(expire);
 
-      -- Assinantes
       CREATE TABLE IF NOT EXISTS assinantes (
         id SERIAL PRIMARY KEY,
         nome TEXT NOT NULL,
@@ -41,11 +38,13 @@ async function initDB() {
         inativo BOOLEAN DEFAULT FALSE,
         membros JSONB DEFAULT '[]',
         notas JSONB DEFAULT '[]',
+        mp_subscription_id TEXT,
+        mp_status TEXT DEFAULT 'nao_configurado',
+        mp_proximo_pagamento DATE,
         criado_em TIMESTAMPTZ DEFAULT NOW(),
         atualizado_em TIMESTAMPTZ DEFAULT NOW()
       );
 
-      -- Envios
       CREATE TABLE IF NOT EXISTS envios (
         id SERIAL PRIMARY KEY,
         assinante_id INTEGER REFERENCES assinantes(id) ON DELETE CASCADE,
@@ -57,14 +56,57 @@ async function initDB() {
         UNIQUE(assinante_id, key)
       );
 
-      -- Configurações gerais (jornada, checklists, config ME)
       CREATE TABLE IF NOT EXISTS configuracoes (
         chave TEXT PRIMARY KEY,
         valor JSONB NOT NULL,
         atualizado_em TIMESTAMPTZ DEFAULT NOW()
       );
+
+      CREATE TABLE IF NOT EXISTS cupons (
+        id SERIAL PRIMARY KEY,
+        codigo TEXT UNIQUE NOT NULL,
+        desconto_pct INTEGER NOT NULL,
+        ativo BOOLEAN DEFAULT TRUE,
+        usos_limite INTEGER DEFAULT NULL,
+        usos_atual INTEGER DEFAULT 0,
+        validade DATE DEFAULT NULL,
+        descricao TEXT DEFAULT '',
+        criado_em TIMESTAMPTZ DEFAULT NOW()
+      );
+
+      CREATE TABLE IF NOT EXISTS cores (
+        id SERIAL PRIMARY KEY,
+        nome TEXT NOT NULL,
+        hex TEXT NOT NULL,
+        tipo TEXT NOT NULL DEFAULT 'ambos',
+        ativo BOOLEAN DEFAULT TRUE,
+        ordem INTEGER DEFAULT 0
+      );
+
+      ALTER TABLE assinantes ADD COLUMN IF NOT EXISTS mp_subscription_id TEXT;
+      ALTER TABLE assinantes ADD COLUMN IF NOT EXISTS mp_status TEXT DEFAULT 'nao_configurado';
+      ALTER TABLE assinantes ADD COLUMN IF NOT EXISTS mp_proximo_pagamento DATE;
     `);
-    console.log('✅ Banco de dados iniciado com sucesso');
+
+    const { rows: coresExist } = await client.query('SELECT COUNT(*) as c FROM cores');
+    if (parseInt(coresExist[0].c) === 0) {
+      const coresPadrao = [
+        ['Rosa', '#F4A0B0', 1], ['Verde', '#7BC47A', 2],
+        ['Azul', '#7AB0E0', 3], ['Amarelo', '#F0D060', 4],
+        ['Lilas', '#C8A8E0', 5], ['Laranja', '#F0A060', 6],
+        ['Vermelho', '#E07070', 7], ['Branco', '#F5F5F5', 8],
+        ['Preto', '#333333', 9], ['Transparente', '#E8E8E8', 10],
+        ['Nude', '#E8C8A8', 11], ['Turquesa', '#60C8C0', 12],
+      ];
+      for (const [nome, hex, ordem] of coresPadrao) {
+        await client.query(
+          'INSERT INTO cores (nome, hex, tipo, ordem) VALUES ($1,$2,$3,$4)',
+          [nome, hex, 'ambos', ordem]
+        );
+      }
+    }
+
+    console.log('Banco de dados iniciado com sucesso');
   } finally {
     client.release();
   }
