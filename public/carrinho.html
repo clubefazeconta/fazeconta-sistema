@@ -350,45 +350,73 @@ async function aplicarCupom() {
 }
 
 // ─── Ir para pagamento ───────────────────────────
-function irParaPagamento() {
+async function irParaPagamento() {
   const totalAC = membros.adulto + membros.crianca;
   const extras = Math.max(0, totalAC - 2);
-  const link = LINKS[plano][extras];
+  const subtotal = PRECOS[plano] + extras * 30;
+  const desconto = cupomAtivo ? Math.round(subtotal * cupomAtivo.desconto_pct) / 100 : 0;
+  const total = subtotal - desconto + FRETE[plano];
+  const emailCliente = document.getElementById('email-input')?.value.trim() || null;
 
-  if (!link || link.startsWith('LINK_')) {
-    alert('Link de pagamento não configurado ainda. Entre em contato pelo WhatsApp: (11) 94723-9640');
-    return;
+  const btn = document.querySelector('.btn-checkout');
+  btn.disabled = true;
+  btn.textContent = 'Aguarde...';
+
+  try {
+    const res = await fetch('https://fazeconta-sistema-production.up.railway.app/api/mp/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        plano,
+        adultos: membros.adulto,
+        criancas: membros.crianca,
+        pequeninos: membros.pequenino,
+        extras,
+        precoBase: PRECOS[plano],
+        valorExtras: extras * 30,
+        frete: FRETE[plano],
+        total,
+        cupom: cupomAtivo ? cupomAtivo.codigo : null,
+        desconto_pct: cupomAtivo ? cupomAtivo.desconto_pct : 0,
+        urlRetorno: window.location.origin,
+        payerEmail: emailCliente,
+      })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok || !data.url) {
+      throw new Error(data.error || 'Erro ao criar pagamento');
+    }
+
+    const carrinhoDados = {
+      plano, nomeP: NOMES[plano],
+      adultos: membros.adulto, criancas: membros.crianca, pequeninos: membros.pequenino,
+      extras, precoBase: PRECOS[plano], valorExtras: extras * 30,
+      frete: FRETE[plano], total,
+      cupom: cupomAtivo, desconto,
+      mpId: data.id,
+      email: emailCliente,
+    };
+    localStorage.setItem('fc_carrinho', JSON.stringify(carrinhoDados));
+
+    if (cupomAtivo) {
+      fetch('https://fazeconta-sistema-production.up.railway.app/api/cupons/usar', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ codigo: cupomAtivo.codigo })
+      }).catch(()=>{});
+    }
+
+    window.location.href = data.url;
+
+  } catch(err) {
+    btn.disabled = false;
+    btn.textContent = 'Continuar para pagamento →';
+    alert('Erro: ' + err.message);
   }
-
-  // Salva configuração do carrinho para o formulário
-  const carrinho = {
-    plano,
-    nomeP: NOMES[plano],
-    adultos: membros.adulto,
-    criancas: membros.crianca,
-    pequeninos: membros.pequenino,
-    extras,
-    precoBase: PRECOS[plano],
-    valorExtras: extras * 30,
-    frete: FRETE[plano],
-    total: PRECOS[plano] + extras * 30 + FRETE[plano],
-  };
-  carrinho.cupom = cupomAtivo;
-  carrinho.desconto = desconto || 0;
-  localStorage.setItem('fc_carrinho', JSON.stringify(carrinho));
-  // Registrar uso do cupom
-  if (cupomAtivo) {
-    fetch('https://fazeconta-sistema-production.up.railway.app/api/cupons/usar', {
-      method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ codigo: cupomAtivo.codigo })
-    }).catch(()=>{});
-  }
-
-  window.location.href = link;
 }
 
 // Init
-// Lê plano da URL se vier do site (?plano=exp)
 const urlP = new URLSearchParams(window.location.search).get('plano');
 if (urlP && PRECOS[urlP]) selecionarPlano(urlP);
 else atualizar();
