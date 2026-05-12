@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Faz&Conta — Personalização</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;1,9..144,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--T:#C85A2A;--P:#2B6666;--M:#E8A020;--areia:#FAF7F0;--areia2:#F0EBE0;--esc:#1A1A1A;--mut:#705D50;--borda:#E0D8CE}
+body{font-family:"DM Sans",sans-serif;background:var(--areia);color:var(--esc);min-height:100vh}
+.nav{background:#fff;border-bottom:1px solid var(--borda);padding:0 24px;height:60px;display:flex;align-items:center;justify-content:center}
+.nav-logo{height:28px}
+
+.steps{display:flex;align-items:center;justify-content:center;gap:0;padding:24px 20px 0;max-width:360px;margin:0 auto}
+.step-item{display:flex;flex-direction:column;align-items:center;flex:1}
+.step-circle{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;border:2px solid var(--borda);color:var(--mut);background:#fff}
+.step-circle.done{background:var(--P);border-color:var(--P);color:#fff}
+.step-circle.active{background:var(--T);border-color:var(--T);color:#fff}
+.step-label{font-size:10px;color:var(--mut);margin-top:4px;font-weight:500;white-space:nowrap}
+.step-line{flex:1;height:2px;background:var(--borda);margin:0 -1px;margin-bottom:18px}
+.step-line.done{background:var(--P)}
+
+.main{max-width:680px;margin:0 auto;padding:28px 20px 60px}
+
+/* CARD */
+.form-card{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:22px;margin-bottom:16px}
+.form-titulo{font-family:"Fraunces",serif;font-size:16px;font-weight:700;color:var(--esc);margin-bottom:6px}
+.form-subtitulo{font-size:13px;color:var(--mut);margin-bottom:16px;line-height:1.5}
+
+/* RESUMO */
+.resumo-linha{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid var(--borda)}
+.resumo-linha:last-child{border-bottom:none}
+.resumo-total{display:flex;justify-content:space-between;font-size:15px;font-weight:700;padding-top:12px;margin-top:4px;border-top:2px solid var(--esc)}
+.resumo-total-val{font-family:"Fraunces",serif;font-size:20px}
+
+/* COR */
+.cores-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.cor-opt{border:2px solid var(--borda);border-radius:10px;padding:10px 6px;cursor:pointer;text-align:center;transition:all .15s;font-size:12px;color:var(--mut);font-weight:500}
+.cor-opt:hover{border-color:var(--P)}
+.cor-opt.sel{border-color:var(--T);background:#fff8f5;color:var(--T);font-weight:600}
+.cor-dot{width:22px;height:22px;border-radius:50%;margin:0 auto 5px;border:1px solid rgba(0,0,0,.1)}
+
+/* MEMBRO */
+.membro-form{border:1.5px solid var(--borda);border-radius:10px;padding:14px;margin-bottom:10px}
+.membro-form-titulo{font-size:12px;font-weight:600;color:var(--P);margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-full{grid-column:1/-1}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-label{font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.form-input,.form-select{padding:10px 13px;border:1.5px solid var(--borda);border-radius:10px;font-size:14px;font-family:"DM Sans",sans-serif;color:var(--esc);background:#fff;outline:none;transition:border .15s;width:100%}
+.form-input:focus,.form-select:focus{border-color:var(--P)}
+
+/* BTN */
+.btn-enviar{width:100%;background:var(--T);color:#fff;border:none;border-radius:100px;padding:16px;font-size:15px;font-weight:700;cursor:pointer;transition:background .15s;font-family:"DM Sans",sans-serif;margin-top:6px}
+.btn-enviar:hover{background:#b04d22}
+.btn-enviar:disabled{background:#ccc;cursor:not-allowed}
+.seguro-note{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:var(--mut);margin-top:10px}
+
+/* SUCCESS */
+.success-box{text-align:center;padding:48px 24px;background:#fff;border-radius:20px;border:1px solid var(--borda);box-shadow:0 4px 24px rgba(0,0,0,.06)}
+.success-icon{font-size:52px;margin-bottom:16px}
+.success-title{font-family:"Fraunces",serif;font-size:26px;font-weight:700;color:var(--P);margin-bottom:8px}
+.success-sub{font-size:15px;color:var(--mut);line-height:1.7;max-width:400px;margin:0 auto}
+
+@media(max-width:600px){
+  .cores-grid{grid-template-columns:repeat(3,1fr)}
+  .form-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <img src="data:image/png;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoH" class="nav-logo" alt="Faz&Conta">
+</nav>
+
+<div style="padding:20px 20px 0">
+  <div class="steps" style="max-width:360px;margin:0 auto">
+    <div class="step-item">
+      <div class="step-circle done">✓</div>
+      <div class="step-label">Carrinho</div>
+    </div>
+    <div class="step-line done"></div>
+    <div class="step-item">
+      <div class="step-circle done">✓</div>
+      <div class="step-label">Pagamento</div>
+    </div>
+    <div class="step-line done"></div>
+    <div class="step-item">
+      <div class="step-circle active">3</div>
+      <div class="step-label">Personalização</div>
+    </div>
+  </div>
+</div>
+
+<div class="main" id="main-content">
+  <div style="font-family:Fraunces,serif;font-size:22px;font-weight:700;color:var(--P);margin-bottom:4px;margin-top:4px">Quase lá! 🎉</div>
+  <div style="font-size:14px;color:var(--mut);margin-bottom:20px">Agora é só personalizar e confirmar os membros da família.</div>
+
+  <!-- RESUMO DO PEDIDO -->
+  <div class="form-card">
+    <div class="form-titulo">Resumo do pedido</div>
+    <div id="resumo-conteudo" style="margin-top:10px">Carregando...</div>
+  </div>
+
+  <!-- COR DO DIÁRIO -->
+  <div class="form-card">
+    <div class="form-titulo">Cor do diário 📓</div>
+    <div class="form-subtitulo">Escolha a cor do seu diário da família. Esta cor será usada no elástico e nos discos.</div>
+    <div class="cores-grid" id="cores-diario"></div>
+    <input type="hidden" id="f-cor-diario" />
+    <div id="cor-erro" style="display:none;font-size:12px;color:#e53935;margin-top:8px">Selecione uma cor para o diário.</div>
+  </div>
+
+  <!-- MEMBROS DA FAMÍLIA -->
+  <div class="form-card">
+    <div class="form-titulo">Membros da família</div>
+    <div class="form-subtitulo">Precisamos do nome e data de nascimento de cada membro para personalizar as folhas do diário.</div>
+    <div id="membros-campos"></div>
+  </div>
+
+  <button class="btn-enviar" id="btn-enviar" onclick="enviarFormulario()">Concluir cadastro ✨</button>
+  <div class="seguro-note">🔒 Seus dados ficam seguros conosco</div>
+</div>
+
+<!-- SUCCESS -->
+<div id="success-screen" style="display:none;max-width:600px;margin:60px auto;padding:0 20px">
+  <div class="success-box">
+    <div class="success-icon">🎉</div>
+    <div class="success-title">Cadastro concluído!</div>
+    <div class="success-sub">Que alegria ter você no clube! Em breve entraremos em contato pelo WhatsApp para confirmar os detalhes da sua primeira box. <br><br>A infância passa. As memórias ficam. 💛</div>
+    <div style="margin-top:24px;font-size:13px;color:var(--mut)">Dúvidas? <a href="https://wa.me/5511947239640" style="color:var(--P);font-weight:600">Fale conosco no WhatsApp</a></div>
+  </div>
+</div>
+
+<script>
+// ─── Estado ────────────────────────────────────────────
+let CORES = [];
+let carrinho = null;
+let corSelecionada = null;
+
+// ─── Init ──────────────────────────────────────────────
+window.onload = async function() {
+  // Carrinho vem do localStorage (salvo na etapa do carrinho)
+  try { carrinho = JSON.parse(localStorage.getItem('fc_carrinho') || 'null'); } catch(e) {}
+
+  // Fallback: parâmetros da URL (Mercado Pago redirect)
+  if (!carrinho) {
+    const p = new URLSearchParams(window.location.search);
+    carrinho = {
+      plano: p.get('plano') || 'men',
+      nomeP: p.get('nome') || 'Box Mensal',
+      adultos: parseInt(p.get('adultos') || 1),
+      criancas: parseInt(p.get('criancas') || 1),
+      pequeninos: parseInt(p.get('pequeninos') || 0),
+      extras: parseInt(p.get('extras') || 0),
+      precoBase: parseFloat(p.get('base') || 169),
+      valorExtras: parseFloat(p.get('vextras') || 0),
+      frete: parseFloat(p.get('frete') || 8),
+      total: parseFloat(p.get('total') || 177),
+      nome: p.get('cliente_nome') || '',
+      email: p.get('cliente_email') || '',
+      whats: p.get('cliente_whats') || '',
+      cpf: p.get('cliente_cpf') || '',
+      endereco: p.get('cliente_endereco') || '',
+    };
+  }
+
+  renderResumo();
+  await carregarCores();
+  renderMembros();
+};
+
+// ─── Resumo ────────────────────────────────────────────
+function renderResumo() {
+  if (!carrinho) return;
+  const c = carrinho;
+  let html = '';
+  html += `<div class="resumo-linha"><span style="color:var(--mut)">${c.nomeP}</span><span style="font-weight:600">R$ ${fmtVal(c.precoBase)}</span></div>`;
+  html += `<div class="resumo-linha"><span style="color:var(--mut)">1 Adulto + 1 Criança</span><span style="color:var(--mut);font-size:12px">incluído</span></div>`;
+  for (let i = 0; i < (c.extras || 0); i++) {
+    html += `<div class="resumo-linha"><span style="color:var(--mut)">1 membro extra</span><span style="font-weight:600">R$ 30,00</span></div>`;
+  }
+  if (c.pequeninos > 0) {
+    html += `<div class="resumo-linha"><span style="color:var(--mut)">${c.pequeninos} pequenino${c.pequeninos>1?'s':''}</span><span style="color:var(--P);font-size:12px;font-weight:600">🎁 Cortesia</span></div>`;
+  }
+  if (c.frete > 0) {
+    html += `<div class="resumo-linha"><span style="color:var(--mut)">Frete</span><span style="font-weight:600">R$ ${fmtVal(c.frete)}</span></div>`;
+  } else {
+    html += `<div class="resumo-linha"><span style="color:var(--mut)">Frete</span><span style="color:var(--P);font-weight:600">Grátis</span></div>`;
+  }
+  html += `<div class="resumo-total"><span>Total pago</span><span class="resumo-total-val">R$ ${fmtVal(c.total)}</span></div>`;
+  document.getElementById('resumo-conteudo').innerHTML = html;
+}
+
+function fmtVal(v) { return (v||0).toFixed(2).replace('.',','); }
+
+// ─── Cores ─────────────────────────────────────────────
+async function carregarCores() {
+  try {
+    const r = await fetch('https://fazeconta-sistema-production.up.railway.app/api/cores');
+    if (r.ok) {
+      const data = await r.json();
+      CORES = (data || []).filter(c => c.ativo !== false).map(c => ({ nome: c.nome, hex: c.hex }));
+    }
+  } catch(e) {}
+  if (!CORES.length) {
+    CORES = [
+      { nome: 'Rosa', hex: '#F4A0B0' }, { nome: 'Verde', hex: '#7BC47A' },
+      { nome: 'Azul', hex: '#7AB0E0' }, { nome: 'Amarelo', hex: '#F0D060' },
+      { nome: 'Lilás', hex: '#C8A8E0' }, { nome: 'Laranja', hex: '#F0A060' },
+      { nome: 'Vermelho', hex: '#E07070' }, { nome: 'Branco', hex: '#F5F5F5' },
+      { nome: 'Preto', hex: '#333333' }, { nome: 'Transparente', hex: '#E8E8E8' },
+      { nome: 'Nude', hex: '#E8C8A8' }, { nome: 'Turquesa', hex: '#60C8C0' },
+    ];
+  }
+  renderCores();
+}
+
+function renderCores() {
+  const el = document.getElementById('cores-diario');
+  el.innerHTML = CORES.map((c,i) => `
+    <div class="cor-opt" onclick="selecionarCor(${i})" id="cor-${i}">
+      <div class="cor-dot" style="background:${c.hex};${c.nome==='Branco'?'border:1px solid #ccc':''}"></div>
+      ${c.nome}
+    </div>`).join('');
+}
+
+function selecionarCor(idx) {
+  document.querySelectorAll('.cor-opt').forEach(el => el.classList.remove('sel'));
+  document.getElementById('cor-' + idx).classList.add('sel');
+  document.getElementById('f-cor-diario').value = CORES[idx].nome;
+  corSelecionada = CORES[idx].nome;
+  document.getElementById('cor-erro').style.display = 'none';
+}
+
+// ─── Membros ────────────────────────────────────────────
+function renderMembros() {
+  if (!carrinho) return;
+  const container = document.getElementById('membros-campos');
+  let html = '';
+  const totalAC = carrinho.adultos + carrinho.criancas;
+  const totalPeq = carrinho.pequeninos;
+
+  for (let i = 0; i < totalAC; i++) {
+    const tipo = i < carrinho.adultos ? '🧑 Adulto' : '👧 Criança';
+    const tipoLabel = i < carrinho.adultos ? 'Adulto' : 'Criança';
+    html += `<div class="membro-form">
+      <div class="membro-form-titulo">${tipo} ${i+1}</div>
+      <div class="form-grid">
+        <div class="form-group form-full">
+          <label class="form-label">Nome *</label>
+          <input class="form-input" id="m-nome-${i}" placeholder="Nome do membro" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nascimento *</label>
+          <input class="form-input" id="m-nasc-${i}" type="date" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Gênero *</label>
+          <select class="form-select" id="m-gen-${i}">
+            <option value="">Selecione...</option>
+            <option value="">Prefiro não informar</option>
+            <option value="fem">Feminino</option>
+            <option value="masc">Masculino</option>
+          </select>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  for (let i = 0; i < totalPeq; i++) {
+    html += `<div class="membro-form" style="border-color:rgba(43,102,102,.3)">
+      <div class="membro-form-titulo" style="color:var(--P)">🍼 Pequenino ${i+1} — Cortesia</div>
+      <div class="form-grid">
+        <div class="form-group form-full">
+          <label class="form-label">Nome *</label>
+          <input class="form-input" id="p-nome-${i}" placeholder="Nome do pequenino" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nascimento *</label>
+          <input class="form-input" id="p-nasc-${i}" type="date" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Gênero *</label>
+          <select class="form-select" id="p-gen-${i}">
+            <option value="">Selecione...</option>
+            <option value="">Prefiro não informar</option>
+            <option value="fem">Feminino</option>
+            <option value="masc">Masculino</option>
+          </select>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  container.innerHTML = html;
+}
+
+// ─── Enviar ─────────────────────────────────────────────
+async function enviarFormulario() {
+  // Validar cor
+  if (!corSelecionada) {
+    document.getElementById('cor-erro').style.display = 'block';
+    document.getElementById('cor-erro').scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+
+  // Validar membros
+  const totalAC = carrinho ? carrinho.adultos + carrinho.criancas : 2;
+  const totalPeq = carrinho ? carrinho.pequeninos : 0;
+
+  for (let i = 0; i < totalAC; i++) {
+    const tipoM = i < (carrinho?.adultos || 1) ? 'Adulto' : 'Criança';
+    const nomeM = document.getElementById('m-nome-' + i)?.value.trim();
+    const nascM = document.getElementById('m-nasc-' + i)?.value;
+    const genM  = document.getElementById('m-gen-' + i)?.value;
+    if (!nomeM) { alert(`Preencha o nome do ${tipoM} ${i+1}.`); return; }
+    if (!nascM) { alert(`Preencha a data de nascimento do ${tipoM} ${i+1}.`); return; }
+    if (genM === undefined || genM === null) { alert(`Selecione o gênero do ${tipoM} ${i+1}.`); return; }
+  }
+  for (let i = 0; i < totalPeq; i++) {
+    const nomeP = document.getElementById('p-nome-' + i)?.value.trim();
+    const nascP = document.getElementById('p-nasc-' + i)?.value;
+    const genP  = document.getElementById('p-gen-' + i)?.value;
+    if (!nomeP) { alert(`Preencha o nome do Pequenino ${i+1}.`); return; }
+    if (!nascP) { alert(`Preencha a data de nascimento do Pequenino ${i+1}.`); return; }
+  }
+
+  // Coletar membros
+  const membros = [];
+  for (let i = 0; i < totalAC; i++) {
+    const n = document.getElementById('m-nome-' + i)?.value.trim();
+    if (n) membros.push({
+      nome: n,
+      nascimento: document.getElementById('m-nasc-' + i)?.value || '',
+      genero: document.getElementById('m-gen-' + i)?.value || '',
+    });
+  }
+  for (let i = 0; i < totalPeq; i++) {
+    const n = document.getElementById('p-nome-' + i)?.value.trim();
+    if (n) membros.push({
+      nome: n,
+      nascimento: document.getElementById('p-nasc-' + i)?.value || '',
+      genero: document.getElementById('p-gen-' + i)?.value || '',
+    });
+  }
+
+  const PLANO_MAP = { exp: 'experiencia', men: 'mensal', anu: 'anual', inf: 'influencer' };
+  const planoNome = PLANO_MAP[carrinho?.plano] || carrinho?.plano || 'mensal';
+
+  const payload = {
+    nome:     carrinho?.nome || '',
+    whats:    carrinho?.whats || '',
+    email:    carrinho?.email || '',
+    cpf:      carrinho?.cpf || '',
+    plano:    planoNome,
+    inicio:   new Date().toISOString().split('T')[0],
+    elastico: corSelecionada,
+    discos:   corSelecionada,
+    endereco: carrinho?.endereco || '',
+    membros,
+    notas: [`Cadastro via site. Plano: ${carrinho?.nomeP}. Total: R$ ${carrinho?.total?.toFixed(2)}.`],
+  };
+
+  const btn = document.getElementById('btn-enviar');
+  btn.disabled = true;
+  btn.textContent = 'Enviando...';
+
+  let sistemaCriou = false;
+  let erroSistema = '';
+
+  // 1. Cadastrar no sistema
+  try {
+    const r = await fetch('https://fazeconta-sistema-production.up.railway.app/api/assinantes', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(payload),
+    });
+    if (r.ok) sistemaCriou = true;
+    else erroSistema = await r.text();
+  } catch(e) { erroSistema = e.message; }
+
+  // 2. Notificação por e-mail
+  try {
+    const fd = new FormData();
+    fd.append('_to', 'clubefazeconta@gmail.com');
+    fd.append('_subject', '🎉 Novo cadastro Faz&Conta — ' + payload.nome);
+    fd.append('_captcha', 'false');
+    fd.append('_template', 'table');
+    fd.append('Nome', payload.nome);
+    fd.append('WhatsApp', payload.whats);
+    fd.append('Email', payload.email);
+    fd.append('Plano', carrinho?.nomeP || '');
+    fd.append('Endereço', payload.endereco);
+    fd.append('Cor do diário', corSelecionada);
+    fd.append('Membros', membros.map(m => m.nome + (m.nascimento ? ' (' + m.nascimento + ')' : '')).join(', '));
+    fd.append('Total pago', 'R$ ' + fmtVal(carrinho?.total));
+    fd.append('Cadastrado no sistema', sistemaCriou ? 'Sim ✓' : 'FALHOU — verificar: ' + erroSistema);
+    await fetch('https://formsubmit.co/clubefazeconta@gmail.com', {method:'POST', body:fd});
+  } catch(e) { console.error('Erro email:', e); }
+
+  // Sucesso
+  localStorage.removeItem('fc_carrinho');
+  document.getElementById('main-content').style.display = 'none';
+  document.getElementById('success-screen').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
